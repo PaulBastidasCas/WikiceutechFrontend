@@ -1,0 +1,107 @@
+/* Color: el agua del Caribe y el turquesa de la bandera de Honduras. */
+:root {
+  --bg: #ffffff;
+  --lagoon: #e2f2f1;
+  --lagoon-deep: #cbe6e4;
+  --ink: #0d2f36;
+  --muted: #48666c;
+  --line: #cddfdf;
+  --primary: #00616f;
+  --primary-hover: #004b57;
+  --on-primary: #ffffff;
+  --flag: #00a5c8;
+  --focus: #0085a3;
+  --danger: #b3261e;
+  --danger-soft: #fbe9e7;
+  --good: #1d6b47;
+  --good-soft: #e3f3ea;
+
+  --ui: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --reading: 'Literata Variable', Georgia, serif;
+
+  --page: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0c2329;
+  --lagoon: #123239;
+  --lagoon-deep: #1a424a;
+  --ink: #e6f2f1;
+  --muted: #a3bfc1;
+  --line: #2b4a51;
+  --primary: #74d3dd;
+  --primary-hover: #9be2e9;
+  --on-primary: #06262c;
+  --flag: #3cc4de;
+  --focus: #3cc4de;
+  --danger: #ffb0a6;
+  --danger-soft: #47221f;
+  --good: #93dab4;
+  --good-soft: #14402f;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--reading);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+p, ol, ul, dl, dd { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+p { overflow-wrap: anywhere; }
+
+a { color: var(--primary); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--primary-hover); }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+main:focus { outline: none; }
+
+[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.skip-link:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

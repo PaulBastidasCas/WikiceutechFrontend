@@ -1,16 +1,52 @@
-# React + Vite
+# HnWiki, la página
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Enciclopedia escrita por estudiantes. Esta es la parte que ve la gente. Los datos los entrega la API
+[Wiki_UnitecH](https://github.com/PaulBastidasCas/Wiki_UnitecH).
 
-Currently, two official plugins are available:
+Hecha con React 19, React Router 7, Vite 8 y axios.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Usarla en tu computadora
 
-## React Compiler
+Necesitas Node 22 y la API funcionando en `http://localhost:8080`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the Oxlint configuration
+Se abre en http://localhost:5173. Si la API está en otra dirección, copia `.env.example` como `.env` y
+cámbiala ahí. La API también debe conocer la dirección de esta página, en `CORS_ALLOWED_ORIGINS`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Antes de subir cambios
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+GitHub hace lo mismo con cada subida a `main`.
+
+## Publicarla en Vercel
+
+- `VITE_API_URL` es obligatoria: la dirección pública de la API terminada en `/api`. Vite la copia dentro
+  de la página al construirla, así que después de cambiarla hay que volver a desplegar.
+- En Render, `APP_FRONTEND_URL` debe ser la dirección de Vercel, sin barra al final. De ahí salen el permiso
+  de CORS y los enlaces de los correos.
+
+## Dónde está cada cosa
+
+- `src/lib`: todo lo que no dibuja. Llamadas a la API, sesión, fechas, validaciones y el árbol de secciones.
+- `src/context`: quién inició sesión, los avisos y las confirmaciones.
+- `src/components`: piezas que se usan en varias pantallas.
+- `src/pages`: una por dirección. La lista completa está en `src/router.jsx`.
+- `src/styles`: los colores y las letras están al principio de `base.css`. Cambiar uno ahí lo cambia en todo
+  el sitio, en modo claro y oscuro.
+
+## Quién puede hacer qué
+
+- Cualquiera lee, busca y descarga artículos en PDF.
+- Un editor crea artículos y edita los que firma.
+- Un administrador edita todos los artículos y administra las cuentas.
+
+La página solo oculta lo que no corresponde. El permiso de verdad lo decide siempre la API.

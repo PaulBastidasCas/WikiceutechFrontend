@@ -1,98 +1,93 @@
-import { useState, useEffect } from 'react';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Search, Home as HomeIcon, LogOut, Star, User, PlusCircle, Shield, LogIn } from 'lucide-react';
-import '../styles/Home.css';
+import { LogOut, Menu, Moon, Sun, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { canWrite, isAdmin, useAuth } from '../context/auth'
+import { useTheme } from '../lib/theme'
+import Avatar from './Avatar'
+import Logo from './Logo'
+import SearchBox from './SearchBox'
 
 export default function Layout() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const [userRole, setUserRole] = useState(null);
+  const { user, status, logout } = useAuth()
+  const { theme, toggle } = useTheme()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [menuPath, setMenuPath] = useState(null)
+  const main = useRef(null)
+  const firstRender = useRef(true)
 
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (token) {
-            try {
-                const payload = JSON.parse(atob(token.split('.')[1]));
-                setUserRole(payload.rol ? payload.rol.toUpperCase() : 'USER');
-            } catch (e) {
-                setUserRole('USER');
-            }
-        }
-    }, [location.pathname]);
+  // El menú pertenece a la página donde se abrió: al navegar se cierra solo.
+  const menuOpen = menuPath === location.key
 
-    const handleLogout = () => {
-        localStorage.removeItem('token');
-        setUserRole(null);
-        navigate('/home');
-    };
+  // En una página de una sola carga, el lector de pantalla no se entera del cambio si no se mueve el foco.
+  useEffect(() => {
+    if (firstRender.current) firstRender.current = false
+    else main.current.focus({ preventScroll: true })
+  }, [location.pathname])
 
-    return (
-        <div className="wiki-container">
-            <aside className="wiki-sidebar">
-                <div className="sidebar-logo">
-                    <div className="honduras-stars-logo">
-                        <div className="star-row top">
-                            <Star size={8} fill="#00bce4" color="#00bce4" />
-                            <Star size={8} fill="#00bce4" color="#00bce4" />
-                        </div>
-                        <div className="star-row middle">
-                            <Star size={8} fill="#00bce4" color="#00bce4" />
-                        </div>
-                        <div className="star-row bottom">
-                            <Star size={8} fill="#00bce4" color="#00bce4" />
-                            <Star size={8} fill="#00bce4" color="#00bce4" />
-                        </div>
-                    </div>
-                </div>
-                <nav className="sidebar-nav">
-                    <button className={`nav-item ${location.pathname === '/home' ? 'active' : ''}`} onClick={() => navigate('/home')}>
-                        <HomeIcon size={22} /> <span>Inicio</span>
-                    </button>
+  const closeSession = () => {
+    logout()
+    navigate('/')
+  }
 
-                    {(userRole === 'EDITOR' || userRole === 'CREATOR') && (
-                        <button className={`nav-item ${location.pathname === '/crear-articulo' ? 'active' : ''}`} onClick={() => navigate('/crear-articulo')}>
-                            <PlusCircle size={22} /> <span>Crear Artículo</span>
-                        </button>
-                    )}
+  return (
+    <div className="site">
+      <a href="#contenido" className="skip-link">Saltar al contenido</a>
 
-                    {(userRole === 'ADMIN' || userRole === 'ADMINISTRADOR') && (
-                        <button className={`nav-item ${location.pathname === '/usuarios' ? 'active' : ''}`} onClick={() => navigate('/usuarios')}>
-                            <Shield size={22} /> <span>Ver Usuarios</span>
-                        </button>
-                    )}
+      <header className="topbar">
+        <div className="topbar-inner">
+          <Logo />
+          {location.pathname !== '/' && <SearchBox key={params.get('q')} />}
 
-                    {userRole && (
-                        <button className={`nav-item ${location.pathname === '/perfil' ? 'active' : ''}`} onClick={() => navigate('/perfil')}>
-                            <User size={22} /> <span>Perfil</span>
-                        </button>
-                    )}
-                </nav>
-            </aside>
+          <button
+            type="button"
+            className="icon-btn menu-btn"
+            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={menuOpen}
+            aria-controls="menu"
+            onClick={() => setMenuPath(menuOpen ? null : location.key)}
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
 
-            <main className="wiki-main">
-                <header className="wiki-topbar">
-                    <div className="topbar-brand">
-                        <h2>HnWiki</h2>
-                    </div>
-                    <div className="topbar-search">
-                        <Search className="search-icon" size={18} />
-                        <input type="text" placeholder="Buscar en la enciclopedia libre..." />
-                    </div>
-                    <div className="topbar-actions">
-                        {!userRole ? (
-                            <button className="action-btn login" onClick={() => navigate('/auth')}>
-                                <LogIn size={16} /> Iniciar Sesión
-                            </button>
-                        ) : (
-                            <button className="action-btn login" onClick={handleLogout}>
-                                <LogOut size={16} /> Cerrar Sesión
-                            </button>
-                        )}
-                    </div>
-                </header>
-
-                <Outlet />
-            </main>
+          <nav id="menu" className={`menu ${menuOpen ? 'menu-open' : ''}`} aria-label="Principal">
+            {canWrite(user) && (
+              <NavLink to="/articulos">{isAdmin(user) ? 'Artículos' : 'Mis artículos'}</NavLink>
+            )}
+            {isAdmin(user) && <NavLink to="/usuarios">Usuarios</NavLink>}
+            {user && (
+              <NavLink to="/perfil" className="menu-user">
+                <Avatar name={user.userName} url={user.profilePictureUrl} size={28} /> {user.userName}
+              </NavLink>
+            )}
+            {user && (
+              <button type="button" className="menu-action" onClick={closeSession}>
+                <LogOut size={18} aria-hidden="true" /> <span>Cerrar sesión</span>
+              </button>
+            )}
+            {!user && status !== 'loading' && (
+              <Link to="/auth" state={{ from: location.pathname + location.search }} className="btn btn-primary">
+                Iniciar sesión
+              </Link>
+            )}
+            <button type="button" className="menu-action" onClick={toggle}>
+              {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+              <span className="menu-label">{theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}</span>
+            </button>
+          </nav>
         </div>
-    );
+      </header>
+
+      <main id="contenido" ref={main} tabIndex={-1}>
+        <Outlet />
+      </main>
+
+      <footer className="footer">
+        <Logo />
+        <p>Una enciclopedia escrita por estudiantes de Ceutec.</p>
+      </footer>
+      <ScrollRestoration />
+    </div>
+  )
 }
