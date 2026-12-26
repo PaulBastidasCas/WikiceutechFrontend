@@ -7,6 +7,8 @@ HTMLDialogElement.prototype.showModal ??= function showModal() { this.open = tru
 HTMLDialogElement.prototype.close ??= function close() { this.open = false }
 window.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} })
 window.scrollTo = vi.fn()
+Element.prototype.scrollIntoView = vi.fn()
+window.IntersectionObserver ??= class { observe() {} disconnect() {} }
 
 afterEach(() => {
   cleanup()

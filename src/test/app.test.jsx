@@ -64,6 +64,16 @@ it('«Ver más» avanza de página aunque la API repita artículos', async () =>
   expect(screen.queryByRole('button', { name: 'Ver más artículos' })).toBeNull()
 })
 
+it('la portada muestra los artículos y la historia, sin firmas vacías', async () => {
+  answers['GET /articles'] = [200, [{ id: 7, title: 'Copán', content: 'Texto', authors: '[{"id":4,"username":"\u3164"}]' }], { 'x-total-count': '1' }]
+  open('/')
+  expect(await screen.findByRole('link', { name: 'Copán' })).toBeInTheDocument()
+  expect(screen.queryByText(/^Por/)).toBeNull()
+  expect(screen.getByRole('heading', { name: 'Historia de Honduras' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /^Tegucigalpa:/ }))
+  expect(screen.getByRole('button', { name: /^Tegucigalpa:/ })).toHaveClass('pin-active')
+})
+
 it('al iniciar sesión vuelve a la página que se quería abrir', async () => {
   answers['POST /auth/login'] = [200, { token: 'abc' }]
   const router = open('/perfil')

@@ -1,22 +1,22 @@
 import { Link } from 'react-router-dom'
 import { getErrorMessage } from '../lib/errors'
 import { excerpt, joinNames, parseAuthors } from '../lib/format'
+import Pattern from './Pattern'
 
-export function Cover({ article, eager = false }) {
-  if (article.coverImageUrl) {
-    return <img className="cover" src={article.coverImageUrl} alt="" loading={eager ? 'eager' : 'lazy'} />
-  }
-  return <span className="cover cover-letter" aria-hidden="true">{article.title.trim()[0]?.toUpperCase()}</span>
+export function Cover({ article }) {
+  return article.coverImageUrl
+    ? <img className="cover" src={article.coverImageUrl} alt="" loading="lazy" />
+    : <Pattern className="cover" seed={article.id} />
 }
 
-export function ArticleCard({ article, lead = false }) {
+export function ArticleCard({ article }) {
   const authors = parseAuthors(article.authors)
   return (
-    <article className={lead ? 'entry entry-lead' : 'entry'}>
-      <Cover article={article} eager={lead} />
+    <article className="entry">
+      <Cover article={article} />
       <div>
         <h3><Link to={`/articulo/${article.id}`}>{article.title}</Link></h3>
-        <p>{excerpt(article.content, lead ? 280 : 130)}</p>
+        <p>{excerpt(article.content, 130)}</p>
         {authors.length > 0 && <p className="entry-authors">Por {joinNames(authors)}</p>}
       </div>
     </article>

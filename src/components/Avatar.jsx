@@ -1,5 +1,7 @@
+import { isReadable } from '../lib/format'
+
 const initials = (name = '') =>
-  name.trim().split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || '?'
+  name.trim().split(/[\s._-]+/).filter(isReadable).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || '?'
 
 /** Decorativo: el nombre siempre aparece escrito al lado. */
 export default function Avatar({ name, url, size = 32 }) {

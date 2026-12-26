@@ -41,6 +41,7 @@ GitHub hace lo mismo con cada subida a `main`.
 - `src/lib`: todo lo que no dibuja. Llamadas a la API, sesión, fechas, validaciones y el árbol de secciones.
 - `src/context`: quién inició sesión, los avisos y las confirmaciones.
 - `src/components`: piezas que se usan en varias pantallas.
+- `src/content/history.js`: la historia de Honduras y de la universidad que aparece en el inicio, con sus fuentes.
 - `src/pages`: una por dirección. La lista completa está en `src/router.jsx`.
 - `src/styles`: los colores y las letras están al principio de `base.css`. Cambiar uno ahí lo cambia en todo
   el sitio, en modo claro y oscuro.

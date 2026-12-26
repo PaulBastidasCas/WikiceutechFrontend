@@ -18,11 +18,14 @@ export const formatDate = format(dateFormat)
 export const formatDateTime = format(dateTimeFormat)
 export const joinNames = (names) => listFormat.format(names)
 
+/** Hay cuentas antiguas cuyo nombre son caracteres que no se ven. */
+export const isReadable = (name) => /[\p{L}\p{N}]/u.test((name ?? '').replace(/[\u115F\u1160\u3164\uFFA0]/g, ''))
+
 /** El listado trae los autores como texto JSON. */
 export function parseAuthors(value) {
   try {
     const authors = typeof value === 'string' ? JSON.parse(value) : value
-    return (authors ?? []).map((author) => author.username ?? author.userName).filter(Boolean)
+    return (authors ?? []).map((author) => author.username ?? author.userName).filter(isReadable)
   } catch {
     return []
   }

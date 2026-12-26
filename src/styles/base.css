@@ -3,6 +3,10 @@
   --bg: #ffffff;
   --lagoon: #e2f2f1;
   --lagoon-deep: #cbe6e4;
+  --deep: #07444f;
+  --deep-soft: #125763;
+  --on-deep: #ffffff;
+  --on-deep-muted: #b7dde0;
   --ink: #0d2f36;
   --muted: #48666c;
   --line: #cddfdf;
@@ -29,6 +33,10 @@
   --bg: #0c2329;
   --lagoon: #123239;
   --lagoon-deep: #1a424a;
+  --deep: #06343d;
+  --deep-soft: #0e4651;
+  --on-deep: #ffffff;
+  --on-deep-muted: #b7dde0;
   --ink: #e6f2f1;
   --muted: #a3bfc1;
   --line: #2b4a51;

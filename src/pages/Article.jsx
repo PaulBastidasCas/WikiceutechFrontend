@@ -8,7 +8,7 @@ import { canEdit, canWrite, useAuth } from '../context/auth'
 import { useFeedback } from '../context/feedback'
 import { downloadPdf, getArticle } from '../lib/articles'
 import { getErrorMessage, isNotFound } from '../lib/errors'
-import { formatDate } from '../lib/format'
+import { formatDate, isReadable } from '../lib/format'
 import { useLoad, useTitle } from '../lib/hooks'
 
 const anchor = (section) => `seccion-${section.id}`
@@ -62,14 +62,15 @@ function ArticleView({ article }) {
   }
 
   return (
-    <article className={`page article ${sections.length > 0 ? '' : 'article-plain'}`}>
+    <article>
       <header className="article-header">
+        <div className="article-header-inner">
         {!article.isActive && (
           <p className="notice notice-info">Este artículo está oculto. Solo lo ven sus autores y los administradores.</p>
         )}
         <h1>{article.title}</h1>
         <div className="byline">
-          {article.authors?.map((author) => (
+          {article.authors?.filter((author) => isReadable(author.userName)).map((author) => (
             <span key={author.id} className="person">
               <Avatar name={author.userName} url={author.profilePictureUrl} /> {author.userName}
             </span>
@@ -90,7 +91,10 @@ function ArticleView({ article }) {
             </Link>
           )}
         </div>
+        </div>
       </header>
+
+      <div className={`page article ${sections.length > 0 ? '' : 'article-plain'}`}>
 
       {sections.length > 0 && <Contents sections={sections} />}
 
@@ -100,6 +104,7 @@ function ArticleView({ article }) {
         )}
         <RichText text={article.content} />
         {sections.map((section) => <Section key={section.id} section={section} level={2} />)}
+      </div>
       </div>
     </article>
   )

@@ -2,6 +2,7 @@ import { LogOut, Menu, Moon, Sun, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { canWrite, isAdmin, useAuth } from '../context/auth'
+import { isReadable } from '../lib/format'
 import { useTheme } from '../lib/theme'
 import Avatar from './Avatar'
 import Logo from './Logo'
@@ -52,13 +53,15 @@ export default function Layout() {
           </button>
 
           <nav id="menu" className={`menu ${menuOpen ? 'menu-open' : ''}`} aria-label="Principal">
-            {canWrite(user) && (
-              <NavLink to="/articulos">{isAdmin(user) ? 'Artículos' : 'Mis artículos'}</NavLink>
-            )}
+            <NavLink to="/buscar">Artículos</NavLink>
+            {!canWrite(user) && <Link to="/#historia">Historia</Link>}
+            {!canWrite(user) && <Link to="/#universidad">Universidad</Link>}
+            {canWrite(user) && <NavLink to="/articulos">{isAdmin(user) ? 'Administrar' : 'Mis artículos'}</NavLink>}
             {isAdmin(user) && <NavLink to="/usuarios">Usuarios</NavLink>}
             {user && (
               <NavLink to="/perfil" className="menu-user">
-                <Avatar name={user.userName} url={user.profilePictureUrl} size={28} /> {user.userName}
+                <Avatar name={user.userName} url={user.profilePictureUrl} size={28} />
+                <span className="menu-name">{isReadable(user.userName) ? user.userName : 'Mi perfil'}</span>
               </NavLink>
             )}
             {user && (
@@ -85,7 +88,7 @@ export default function Layout() {
 
       <footer className="footer">
         <Logo />
-        <p>Una enciclopedia escrita por estudiantes de Ceutec.</p>
+        <p>Una enciclopedia escrita por estudiantes de Ceutec, Honduras.</p>
       </footer>
       <ScrollRestoration />
     </div>

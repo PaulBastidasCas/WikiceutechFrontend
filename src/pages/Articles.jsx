@@ -10,7 +10,7 @@ import { useLoad, useTitle } from '../lib/hooks'
 
 export default function Articles() {
   const { user } = useAuth()
-  const title = isAdmin(user) ? 'Artículos' : 'Mis artículos'
+  const title = isAdmin(user) ? 'Administrar artículos' : 'Mis artículos'
   useTitle(title)
   const { data, error, loading, retry } = useLoad(listManageable)
   const [filter, setFilter] = useState('')
