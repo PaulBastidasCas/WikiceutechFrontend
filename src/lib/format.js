@@ -34,9 +34,28 @@ export function excerpt(text, max = 160) {
   return `${clean.slice(0, clean.lastIndexOf(' ', max) || max)}…`
 }
 
+/**
+ * El texto copiado de un PDF trae un salto al final de cada renglón. Se reconoce porque alguna línea
+ * sigue con minúscula; una lista de palabras cortas se deja igual. Ahí se unen los renglones, y una línea corta marca el fin del párrafo.
+ */
+function joinWrappedLines(block) {
+  const lines = block.split('\n').map((line) => line.trim()).filter(Boolean)
+  const width = Math.max(...lines.map((line) => line.length))
+  const wrapped = width >= 50 && lines.some((line, i) => i > 0 && /^\p{Ll}/u.test(line))
+  if (!wrapped) return [block.trim()]
+
+  return lines.reduce((result, line, i) => {
+    const continues = i > 0 && !/^([-•*]|\d+[.)])\s/.test(line)
+      && (/^\p{Ll}/u.test(line) || lines[i - 1].length >= width * 0.75)
+    if (continues) result[result.length - 1] += ` ${line}`
+    else result.push(line)
+    return result
+  }, [])
+}
+
 /** Cada línea en blanco separa un párrafo. */
 export const paragraphs = (text) =>
-  (text ?? '').split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean)
+  (text ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).filter((block) => block.trim()).flatMap(joinWrappedLines)
 
 export const slug = (text) =>
   text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

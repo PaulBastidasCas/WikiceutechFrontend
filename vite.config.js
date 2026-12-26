@@ -6,8 +6,8 @@ export default defineConfig(({ command, mode }) => {
   const apiUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL
 
   // Mejor un despliegue detenido que una página publicada que busca la API en la computadora del visitante.
-  if (command === 'build' && process.env.VERCEL && (!apiUrl || apiUrl.includes('localhost'))) {
-    throw new Error('Falta VITE_API_URL con la dirección pública de la API (Vercel > Settings > Environment Variables).')
+  if (command === 'build' && (process.env.RENDER || process.env.VERCEL) && (!apiUrl || apiUrl.includes('localhost'))) {
+    throw new Error('Falta VITE_API_URL con la dirección pública de la API (en Render o Vercel, en las variables de entorno).')
   }
 
   return {

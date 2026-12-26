@@ -37,6 +37,8 @@ function ArticleView({ article }) {
   const { toast } = useFeedback()
   const [downloading, setDownloading] = useState(false)
   const sections = article.sections ?? []
+  const lastEdit = formatDate(article.updateAt)
+  const edited = lastEdit !== formatDate(article.createdAt) && lastEdit
 
   const download = async () => {
     setDownloading(true)
@@ -59,12 +61,21 @@ function ArticleView({ article }) {
   }
 
   return (
-    <article className="page article">
+    <article className={`page article ${sections.length > 0 ? '' : 'article-plain'}`}>
       <header className="article-header">
         {!article.isActive && (
           <p className="notice notice-info">Este artículo está oculto. Solo lo ven sus autores y los administradores.</p>
         )}
         <h1>{article.title}</h1>
+        <div className="byline">
+          {article.authors?.map((author) => (
+            <span key={author.id} className="person">
+              <Avatar name={author.userName} url={author.profilePictureUrl} /> {author.userName}
+            </span>
+          ))}
+          {article.createdAt && <span>Publicado el {formatDate(article.createdAt)}</span>}
+          {edited && <span>Editado el {edited}</span>}
+        </div>
         <div className="article-tools">
           <button type="button" className="btn btn-quiet" onClick={download} disabled={downloading}>
             <Download size={18} aria-hidden="true" /> {downloading ? 'Preparando el PDF…' : 'Descargar PDF'}
@@ -83,27 +94,12 @@ function ArticleView({ article }) {
       {sections.length > 0 && <Contents sections={sections} />}
 
       <div className="article-body">
+        {article.coverImageUrl && (
+          <img className="article-cover" src={article.coverImageUrl} alt={`Portada de ${article.title}`} />
+        )}
         {paragraphs(article.content).map((text, i) => <p key={i}>{text}</p>)}
         {sections.map((section) => <Section key={section.id} section={section} level={2} />)}
       </div>
-
-      <aside className="article-facts" aria-label="Datos del artículo">
-        {article.coverImageUrl && <img src={article.coverImageUrl} alt={`Portada de ${article.title}`} />}
-        <dl>
-          {article.authors?.length > 0 && (
-            <div>
-              <dt>Escrito por</dt>
-              {article.authors.map((author) => (
-                <dd key={author.id} className="person">
-                  <Avatar name={author.userName} url={author.profilePictureUrl} /> {author.userName}
-                </dd>
-              ))}
-            </div>
-          )}
-          {article.createdAt && <div><dt>Publicado</dt><dd>{formatDate(article.createdAt)}</dd></div>}
-          {article.updateAt && <div><dt>Última edición</dt><dd>{formatDate(article.updateAt)}</dd></div>}
-        </dl>
-      </aside>
     </article>
   )
 }
@@ -150,7 +146,7 @@ function Contents({ sections }) {
 
   return (
     <nav className="contents" aria-label="Contenido del artículo">
-      <details open={window.matchMedia('(min-width: 761px)').matches}>
+      <details open={window.matchMedia('(min-width: 901px)').matches}>
         <summary>Contenido</summary>
         {list(sections)}
       </details>

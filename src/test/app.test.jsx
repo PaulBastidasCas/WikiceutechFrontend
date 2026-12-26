@@ -49,6 +49,21 @@ it('busca en la API y muestra los resultados', async () => {
   expect(router.state.location.search).toBe('?q=copan')
 })
 
+it('«Ver más» avanza de página aunque la API repita artículos', async () => {
+  const page = (n) => Array.from({ length: 12 }, (_, i) => ({ id: n * 10 + i, title: `T${n * 10 + i}`, content: 'x', authors: '[]' }))
+  const pages = [page(0), page(1), page(2)]
+  Object.defineProperty(answers, 'GET /articles', {
+    get: () => [200, pages[calls.at(-1).params.page], { 'x-total-count': '36' }],
+  })
+  open('/buscar')
+  const more = await screen.findByRole('button', { name: 'Ver más artículos' })
+  fireEvent.click(more)
+  expect(await screen.findByRole('link', { name: 'T21' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Ver más artículos' }))
+  expect(await screen.findByRole('link', { name: 'T31' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Ver más artículos' })).toBeNull()
+})
+
 it('al iniciar sesión vuelve a la página que se quería abrir', async () => {
   answers['POST /auth/login'] = [200, { token: 'abc' }]
   const router = open('/perfil')

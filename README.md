@@ -27,12 +27,14 @@ npm run build
 
 GitHub hace lo mismo con cada subida a `main`.
 
-## Publicarla en Vercel
+## Publicarla en Render o Vercel
 
 - `VITE_API_URL` es obligatoria: la dirección pública de la API terminada en `/api`. Vite la copia dentro
   de la página al construirla, así que después de cambiarla hay que volver a desplegar.
-- En Render, `APP_FRONTEND_URL` debe ser la dirección de Vercel, sin barra al final. De ahí salen el permiso
+- En la API, `APP_FRONTEND_URL` debe ser la dirección de esta página, sin barra al final. De ahí salen el permiso
   de CORS y los enlaces de los correos.
+- En Render hace falta una regla de tipo Rewrite de `/*` a `/index.html`, para que al recargar un artículo no
+  aparezca un 404. En Vercel ya la trae `vercel.json`.
 
 ## Dónde está cada cosa
 

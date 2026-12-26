@@ -51,11 +51,11 @@ export function useArticles(query, size) {
   const loadMore = async () => {
     setMore({ loading: true, error: null })
     try {
-      const page = Math.floor(data.items.length / size)
+      const page = (data.page ?? 0) + 1
       const next = await listArticles({ query, page, size })
       setData((old) => {
         const seen = new Set(old.items.map((item) => item.id))
-        return { total: next.total, items: [...old.items, ...next.items.filter((item) => !seen.has(item.id))] }
+        return { page, total: next.total, items: [...old.items, ...next.items.filter((item) => !seen.has(item.id))] }
       })
       setMore({ loading: false, error: null })
     } catch (failure) {
@@ -65,6 +65,6 @@ export function useArticles(query, size) {
 
   return {
     articles: data?.items ?? [], total: data?.total ?? 0, error, loading, retry,
-    hasMore: Boolean(data) && data.items.length < data.total, loadMore, more,
+    hasMore: Boolean(data) && ((data.page ?? 0) + 1) * size < data.total, loadMore, more,
   }
 }

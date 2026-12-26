@@ -58,6 +58,23 @@ describe('textos', () => {
     expect(slug('Ruinas de Copán')).toBe('ruinas-de-copan')
   })
 
+  it('une los renglones cortados del texto copiado de un PDF', () => {
+    const copied = [
+      'RESUMEN',
+      'El objetivo plantea la construcción de infraestructuras resilientes y',
+      'el fomento de la innovación. Esta meta forma parte de la Agenda de las',
+      'Naciones Unidas.',
+      'Honduras la adoptó ese mismo año.',
+    ].join('\r\n')
+    expect(paragraphs(copied)).toEqual([
+      'RESUMEN',
+      'El objetivo plantea la construcción de infraestructuras resilientes y el fomento de la innovación. '
+        + 'Esta meta forma parte de la Agenda de las Naciones Unidas.',
+      'Honduras la adoptó ese mismo año.',
+    ])
+    expect(paragraphs('Lista:\nPera\nManzana')).toEqual(['Lista:\nPera\nManzana'])
+  })
+
   it('usa el motivo de la API y, si no hay respuesta, explica la conexión', () => {
     expect(getErrorMessage({ response: { status: 400, data: { error: 'Motivo' } } })).toBe('Motivo')
     expect(getErrorMessage({ response: { status: 502, data: '<html>' } })).toMatch(/servidor/)
