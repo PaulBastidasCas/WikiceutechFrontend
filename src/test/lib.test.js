@@ -72,6 +72,8 @@ describe('textos', () => {
         + 'Esta meta forma parte de la Agenda de las Naciones Unidas.',
       'Honduras la adoptó ese mismo año.',
     ])
+    expect(paragraphs('Informe de avance del país presentado ante el foro y\nsus anexos. https://hlpf.un.org/2024/\nVNR%20Report.pdf\nOtro'))
+      .toEqual(['Informe de avance del país presentado ante el foro y sus anexos. https://hlpf.un.org/2024/VNR%20Report.pdf', 'Otro'])
     expect(paragraphs('Lista:\nPera\nManzana')).toEqual(['Lista:\nPera\nManzana'])
   })
 

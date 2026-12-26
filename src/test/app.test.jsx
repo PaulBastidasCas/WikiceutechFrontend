@@ -107,6 +107,14 @@ it('si la subida falla, el artículo conserva su portada', async () => {
   expect(sent).toMatchObject({ title: 'Copán nuevo', coverImageUrl: article.coverImageUrl })
 })
 
+it('convierte las direcciones en enlaces y los videos en reproductores', async () => {
+  answers['GET /articles/7'] = [200, { ...article, content: 'Fuente (https://ine.gob.hn/ods/).\n\nhttps://www.youtube.com/watch?v=g49RhSMLPEo ' }]
+  open('/articulo/7')
+  const link = await screen.findByRole('link', { name: 'https://ine.gob.hn/ods/' })
+  expect(link).toHaveAttribute('href', 'https://ine.gob.hn/ods/')
+  expect(screen.getByTitle('Video de YouTube')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/g49RhSMLPEo')
+})
+
 it('avisa antes de salir con cambios sin guardar', async () => {
   saveToken('abc')
   const router = open('/articulos/7')

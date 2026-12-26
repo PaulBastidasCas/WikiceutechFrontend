@@ -2,12 +2,13 @@ import { Download, Link as LinkIcon, Pencil } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Avatar from '../components/Avatar'
+import RichText from '../components/RichText'
 import { Empty, Failure, Loading } from '../components/Status'
 import { canEdit, canWrite, useAuth } from '../context/auth'
 import { useFeedback } from '../context/feedback'
 import { downloadPdf, getArticle } from '../lib/articles'
 import { getErrorMessage, isNotFound } from '../lib/errors'
-import { formatDate, paragraphs } from '../lib/format'
+import { formatDate } from '../lib/format'
 import { useLoad, useTitle } from '../lib/hooks'
 
 const anchor = (section) => `seccion-${section.id}`
@@ -97,7 +98,7 @@ function ArticleView({ article }) {
         {article.coverImageUrl && (
           <img className="article-cover" src={article.coverImageUrl} alt={`Portada de ${article.title}`} />
         )}
-        {paragraphs(article.content).map((text, i) => <p key={i}>{text}</p>)}
+        <RichText text={article.content} />
         {sections.map((section) => <Section key={section.id} section={section} level={2} />)}
       </div>
     </article>
@@ -110,7 +111,7 @@ function Section({ section, level }) {
     <section aria-labelledby={anchor(section)}>
       <Heading id={anchor(section)}>{section.name}</Heading>
       {section.imageUrl && <img src={section.imageUrl} alt={section.name} loading="lazy" />}
-      {paragraphs(section.description).map((text, i) => <p key={i}>{text}</p>)}
+      <RichText text={section.description} />
       {section.subSections?.map((child) => <Section key={child.id} section={child} level={level + 1} />)}
     </section>
   )

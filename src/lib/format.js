@@ -45,6 +45,11 @@ function joinWrappedLines(block) {
   if (!wrapped) return [block.trim()]
 
   return lines.reduce((result, line, i) => {
+    // Una dirección partida en dos renglones se une sin espacio, para que el enlace funcione.
+    if (i > 0 && /https?:\/\/\S*\/$|https?:\/\/$/.test(lines[i - 1]) && /^\S+$/.test(line)) {
+      result[result.length - 1] += line
+      return result
+    }
     const continues = i > 0 && !/^([-•*]|\d+[.)])\s/.test(line)
       && (/^\p{Ll}/u.test(line) || lines[i - 1].length >= width * 0.75)
     if (continues) result[result.length - 1] += ` ${line}`
